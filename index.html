@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Manager</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            height: fit-content;
+        }
+
+        .task-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-danger {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d11450;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #2ba3c7;
+        }
+
+        .filters {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .tasks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .task-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .task-card.high-priority {
+            border-left: 5px solid var(--warning);
+        }
+
+        .task-card.medium-priority {
+            border-left: 5px solid var(--success);
+        }
+
+        .task-card.low-priority {
+            border-left: 5px solid var(--primary);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 10px;
+        }
+
+        .task-priority {
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .priority-high {
+            background-color: var(--warning);
+        }
+
+        .priority-medium {
+            background-color: var(--success);
+        }
+
+        .priority-low {
+            background-color: var(--primary);
+        }
+
+        .task-due {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .task-due.overdue {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .task-actions button {
+            flex: 1;
+            padding: 8px;
+            font-size: 0.9rem;
+        }
+
+        .completed .task-title {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+        }
+
+        .suggestions {
+            margin-top: 10px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .suggestion-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        .suggestion-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart Task Manager</h1>
+            <p class="subtitle">Manage your personal and work tasks efficiently</p>
+        </header>
+
+        <div class="app-container">
+            <aside class="sidebar">
+                <form class="task-form" id="taskForm">
+                    <h2>Add New Task</h2>
+                    <div class="form-group">
+                        <label for="taskTitle">Title *</label>
+                        <input type="text" id="taskTitle" placeholder="Enter task title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" rows="3" placeholder="Enter task description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDueDate">Due Date</label>
+                        <input type="date" id="taskDueDate">
+                    </div>
+                    <button type="submit" class="btn-primary">Add Task</button>
+                </form>
+
+                <div class="filters">
+                    <h2>Filters</h2>
+                    <div class="filter-group">
+                        <label for="filterStatus">Status</label>
+                        <select id="filterStatus">
+                            <option value="all">All Tasks</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterPriority">Priority</label>
+                        <select id="filterPriority">
+                            <option value="all">All Priorities</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <button id="clearFilters" class="btn-primary">Clear Filters</button>
+                </div>
+
+                <div class="suggestions" id="suggestions"></div>
+            </aside>
+
+            <main class="main-content">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search tasks...">
+                    <button id="loadSuggestions" class="btn-primary">Get Suggestions</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalTasks">0</div>
+                        <div class="stat-label">Total Tasks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="pendingTasks">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completedTasks">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="overdueTasks">0</div>
+                        <div class="stat-label">Overdue</div>
+                    </div>
+                </div>
+
+                <div class="tasks-container" id="tasksContainer">
+                    <!-- Task cards will be dynamically inserted here -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Task Class
+        class Task {
+            constructor(id, title, description = '', priority = 'medium', dueDate = null, completed = false) {
+                this.id = id;
+                this.title = title;
+                this.description = description;
+                this.priority = priority;
+                this.dueDate = dueDate;
+                this.completed = completed;
+                this.createdAt = new Date().toISOString();
+            }
+
+            markComplete() {
+                this.completed = true;
+            }
+
+            markPending() {
+                this.completed = false;
+            }
+
+            toggleStatus() {
+                this.completed = !this.completed;
+            }
+
+            isOverdue() {
+                if (!this.dueDate) return false;
+                return new Date(this.dueDate) < new Date() && !this.completed;
+            }
+
+            updateTask(updates) {
+                Object.keys(updates).forEach(key => {
+                    if (this.hasOwnProperty(key) && key !== 'id') {
+                        this[key] = updates[key];
+                    }
+                });
+            }
+        }
+
+        // TaskManager Class
+        class TaskManager {
+            constructor() {
+                this.tasks = this.loadTasks();
+                this.nextId = this.tasks.length > 0 ? Math.max(...this.tasks.map(task => task.id)) + 1 : 1;
+            }
+
+            loadTasks() {
+                try {
+                    const tasks = localStorage.getItem('smartTasks');
+                    return tasks ? JSON.parse(tasks) : [];
+                } catch (error) {
+                    console.error('Error loading tasks from localStorage:', error);
+                    return [];
+                }
+            }
+
+            saveTasks() {
+                try {
+                    localStorage.setItem('smartTasks', JSON.stringify(this.tasks));
+                } catch (error) {
+                    console.error('Error saving tasks to localStorage:', error);
+                }
+            }
+
+            addTask(title, description = '', priority = 'medium', dueDate = null) {
+                if (!title || title.trim() === '') {
+                    throw new Error('Task title is required');
+                }
+
+                const task = new Task(this.nextId++, title.trim(), description, priority, dueDate);
+                this.tasks.push(task);
+                this.saveTasks();
+                return task;
+            }
+
+            deleteTask(id) {
+                const taskIndex = this.tasks.findIndex(task => task.id === id);
+                if (taskIndex !== -1) {
+                    this.tasks.splice(taskIndex, 1);
+                    this.saveTasks();
+                    return true;
+                }
+                return false;
+            }
+
+            getTask(id) {
+                return this.tasks.find(task => task.id === id);
+            }
+
+            updateTask(id, updates) {
+                const task = this.getTask(id);
+                if (task) {
+                    task.updateTask(updates);
+                    this.saveTasks();
+                    return true;
+                }
+                return false;
+            }
+
+            toggleTaskStatus(id) {
+                const task = this.getTask(id);
+                if (task) {
+                    task.toggleStatus();
+                    this.saveTasks();
+                    return true;
+                }
+                return false;
+            }
+
+            filterTasks(status = 'all', priority = 'all', searchTerm = '') {
+                let filteredTasks = [...this.tasks];
+
+                // Filter by status
+                if (status !== 'all') {
+                    filteredTasks = filteredTasks.filter(task => 
+                        status === 'completed' ? task.completed : !task.completed
+                    );
+                }
+
+                // Filter by priority
+                if (priority !== 'all') {
+                    filteredTasks = filteredTasks.filter(task => task.priority === priority);
+                }
+
+                // Filter by search term
+                if (searchTerm) {
+                    const term = searchTerm.toLowerCase();
+                    filteredTasks = filteredTasks.filter(task => 
+                        task.title.toLowerCase().includes(term) || 
+                        task.description.toLowerCase().includes(term)
+                    );
+                }
+
+                return filteredTasks;
+            }
+
+            getStats() {
+                const total = this.tasks.length;
+                const pending = this.tasks.filter(task => !task.completed).length;
+                const completed = this.tasks.filter(task => task.completed).length;
+                const overdue = this.tasks.filter(task => task.isOverdue()).length;
+
+                return { total, pending, completed, overdue };
+            }
+
+            // Method to load task suggestions from API
+            async loadTaskSuggestions() {
+                try {
+                    const response = await fetch('https://jsonplaceholder.typicode.com/todos?_limit=5');
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch task suggestions');
+                    }
+                    const data = await response.json();
+                    
+                    // Transform API data to our task format
+                    return data.map(item => ({
+                        title: item.title,
+                        description: `API suggestion (ID: ${item.id})`,
+                        priority: item.completed ? 'low' : 'medium',
+                        completed: item.completed
+                    }));
+                } catch (error) {
+                    console.error('Error fetching task suggestions:', error);
+                    throw error;
+                }
+            }
+        }
+
+        // UI Controller
+        class UIController {
+            constructor(taskManager) {
+                this.taskManager = taskManager;
+                this.currentFilters = {
+                    status: 'all',
+                    priority: 'all',
+                    search: ''
+                };
+
+                this.initializeEventListeners();
+                this.renderTasks();
+                this.updateStats();
+            }
+
+            initializeEventListeners() {
+                // Task form submission
+                document.getElementById('taskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleAddTask();
+                });
+
+                // Filter changes
+                document.getElementById('filterStatus').addEventListener('change', (e) => {
+                    this.currentFilters.status = e.target.value;
+                    this.renderTasks();
+                });
+
+                document.getElementById('filterPriority').addEventListener('change', (e) => {
+                    this.currentFilters.priority = e.target.value;
+                    this.renderTasks();
+                });
+
+                document.getElementById('clearFilters').addEventListener('click', () => {
+                    this.clearFilters();
+                });
+
+                // Search input
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.currentFilters.search = e.target.value;
+                    this.renderTasks();
+                });
+
+                // Load suggestions
+                document.getElementById('loadSuggestions').addEventListener('click', () => {
+                    this.loadTaskSuggestions();
+                });
+
+                // Event delegation for task actions
+                document.getElementById('tasksContainer').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('toggle-status')) {
+                        const taskId = parseInt(e.target.closest('.task-card').dataset.id);
+                        this.toggleTaskStatus(taskId);
+                    } else if (e.target.classList.contains('delete-task')) {
+                        const taskId = parseInt(e.target.closest('.task-card').dataset.id);
+                        this.deleteTask(taskId);
+                    } else if (e.target.classList.contains('edit-task')) {
+                        const taskId = parseInt(e.target.closest('.task-card').dataset.id);
+                        this.editTask(taskId);
+                    }
+                });
+            }
+
+            handleAddTask() {
+                const titleInput = document.getElementById('taskTitle');
+                const descriptionInput = document.getElementById('taskDescription');
+                const priorityInput = document.getElementById('taskPriority');
+                const dueDateInput = document.getElementById('taskDueDate');
+
+                try {
+                    const title = titleInput.value;
+                    const description = descriptionInput.value;
+                    const priority = priorityInput.value;
+                    const dueDate = dueDateInput.value || null;
+
+                    this.taskManager.addTask(title, description, priority, dueDate);
+                    
+                    // Reset form
+                    titleInput.value = '';
+                    descriptionInput.value = '';
+                    priorityInput.value = 'medium';
+                    dueDateInput.value = '';
+
+                    this.renderTasks();
+                    this.updateStats();
+                } catch (error) {
+                    alert(error.message);
+                }
+            }
+
+            toggleTaskStatus(id) {
+                this.taskManager.toggleTaskStatus(id);
+                this.renderTasks();
+                this.updateStats();
+            }
+
+            deleteTask(id) {
+                if (confirm('Are you sure you want to delete this task?')) {
+                    this.taskManager.deleteTask(id);
+                    this.renderTasks();
+                    this.updateStats();
+                }
+            }
+
+            editTask(id) {
+                const task = this.taskManager.getTask(id);
+                if (task) {
+                    // For simplicity, we'll use prompts. In a real app, you'd use a modal
+                    const newTitle = prompt('Edit task title:', task.title);
+                    if (newTitle !== null && newTitle.trim() !== '') {
+                        const newDescription = prompt('Edit task description:', task.description);
+                        const newPriority = prompt('Edit priority (low/medium/high):', task.priority);
+                        
+                        const updates = {
+                            title: newTitle.trim(),
+                            description: newDescription || '',
+                            priority: ['low', 'medium', 'high'].includes(newPriority) ? newPriority : task.priority
+                        };
+
+                        this.taskManager.updateTask(id, updates);
+                        this.renderTasks();
+                    }
+                }
+            }
+
+            renderTasks() {
+                const tasksContainer = document.getElementById('tasksContainer');
+                const filteredTasks = this.taskManager.filterTasks(
+                    this.currentFilters.status,
+                    this.currentFilters.priority,
+                    this.currentFilters.search
+                );
+
+                if (filteredTasks.length === 0) {
+                    tasksContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i>📝</i>
+                            <h3>No tasks found</h3>
+                            <p>Try changing your filters or add a new task</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                tasksContainer.innerHTML = filteredTasks.map(task => this.createTaskCard(task)).join('');
+            }
+
+            createTaskCard(task) {
+                const dueDate = task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'No due date';
+                const isOverdue = task.isOverdue();
+                const dueDateClass = isOverdue ? 'overdue' : '';
+                
+                return `
+                    <div class="task-card ${task.priority}-priority ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                        <div class="task-header">
+                            <div class="task-title">${task.title}</div>
+                            <span class="task-priority priority-${task.priority}">${task.priority}</span>
+                        </div>
+                        <div class="task-due ${dueDateClass}">Due: ${dueDate}</div>
+                        <p>${task.description || 'No description'}</p>
+                        <div class="task-actions">
+                            <button class="toggle-status ${task.completed ? 'btn-primary' : 'btn-success'}">
+                                ${task.completed ? 'Mark Pending' : 'Mark Complete'}
+                            </button>
+                            <button class="edit-task btn-primary">Edit</button>
+                            <button class="delete-task btn-danger">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            updateStats() {
+                const stats = this.taskManager.getStats();
+                document.getElementById('totalTasks').textContent = stats.total;
+                document.getElementById('pendingTasks').textContent = stats.pending;
+                document.getElementById('completedTasks').textContent = stats.completed;
+                document.getElementById('overdueTasks').textContent = stats.overdue;
+            }
+
+            clearFilters() {
+                this.currentFilters = {
+                    status: 'all',
+                    priority: 'all',
+                    search: ''
+                };
+
+                document.getElementById('filterStatus').value = 'all';
+                document.getElementById('filterPriority').value = 'all';
+                document.getElementById('searchInput').value = '';
+
+                this.renderTasks();
+            }
+
+            async loadTaskSuggestions() {
+                try {
+                    const suggestions = await this.taskManager.loadTaskSuggestions();
+                    const suggestionsContainer = document.getElementById('suggestions');
+                    
+                    if (suggestions.length === 0) {
+                        suggestionsContainer.innerHTML = '<div class="suggestion-item">No suggestions available</div>';
+                    } else {
+                        suggestionsContainer.innerHTML = suggestions.map(suggestion => 
+                            `<div class="suggestion-item" data-title="${suggestion.title}" data-description="${suggestion.description}" data-priority="${suggestion.priority}">
+                                ${suggestion.title} (${suggestion.completed ? 'Completed' : 'Pending'})
+                            </div>`
+                        ).join('');
+                        
+                        // Add click event to suggestion items
+                        document.querySelectorAll('.suggestion-item').forEach(item => {
+                            item.addEventListener('click', () => {
+                                const title = item.dataset.title;
+                                const description = item.dataset.description;
+                                const priority = item.dataset.priority;
+                                
+                                document.getElementById('taskTitle').value = title;
+                                document.getElementById('taskDescription').value = description;
+                                document.getElementById('taskPriority').value = priority;
+                                
+                                suggestionsContainer.style.display = 'none';
+                            });
+                        });
+                    }
+                    
+                    suggestionsContainer.style.display = 'block';
+                } catch (error) {
+                    alert('Failed to load task suggestions. Please try again later.');
+                }
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            const taskManager = new TaskManager();
+            const uiController = new UIController(taskManager);
+            
+            // Store UI controller globally for debugging (optional)
+            window.uiController = uiController;
+        });
+    </script>
+</body>
+</html>
